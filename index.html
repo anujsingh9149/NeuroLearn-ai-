@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroLearn - Learning for Every Mind</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-glow: conic-gradient(from 180deg at 50% 50%, #16abff33 0deg, #0885ff33 55deg, #54d6ff33 120deg, #0071ff33 160deg, transparent 360deg);
+    }
+    body {
+      font-family: 'Lexend', sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .outfit { font-family: 'Outfit', sans-serif; }
+    .dyslexia-font {
+      font-family: 'Lexend', sans-serif !important;
+      letter-spacing: 0.12ch;
+      word-spacing: 0.35ch;
+      line-height: 2.2;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    .bg-glow {
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      filter: blur(100px);
+      animation: pulse-slow 10s infinite;
+    }
+
+    .step-card {
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .step-card:hover { transform: translateX(10px); }
+
+    .waveform-bar {
+      width: 4px;
+      height: 20px;
+      background: #10b981;
+      border-radius: 2px;
+      animation: wave 1.2s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { height: 10px; }
+      50% { height: 40px; }
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+    "framer-motion": "https://esm.sh/framer-motion@^12.29.2"
+  }
+}
+</script>
+</head>
+<body class="bg-slate-50 text-slate-900 transition-colors duration-300">
+  <div id="root"></div>
+<script type="module" src="/src/index.tsx"></script>
+</body>
+</html>

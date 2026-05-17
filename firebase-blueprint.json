@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile and preferences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "avatar": { "type": "string" },
+        "streak": { "type": "integer" },
+        "points": { "type": "integer" },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER", "ADMIN"] },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "ageGroup": { "type": "string", "enum": ["CHILD", "TEEN", "ADULT"] },
+            "language": { "type": "string", "enum": ["ENGLISH", "HINDI"] },
+            "timerEnabled": { "type": "boolean" },
+            "dyslexiaFont": { "type": "boolean" },
+            "fontSize": { "type": "integer" },
+            "highContrast": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["id", "name", "email", "preferences"]
+    },
+    "LearningTopic": {
+      "title": "LearningTopic",
+      "description": "A topic that can be learned",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "icon": { "type": "string" }
+      },
+      "required": ["id", "title", "category", "icon"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "User's progress on a specific topic",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "score": { "type": "integer" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "topicId", "completed"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Stores user profile and preferences"
+    },
+    "/topics/{topicId}": {
+      "schema": "LearningTopic",
+      "description": "Stores available learning topics"
+    },
+    "/users/{userId}/progress/{topicId}": {
+      "schema": "UserProgress",
+      "description": "Stores user progress for each topic"
+    }
+  }
+}

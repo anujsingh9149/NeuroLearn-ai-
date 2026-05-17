@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply antialiased;
+  }
+  
+  .dyslexia-font {
+    font-family: 'OpenDyslexic', sans-serif !important;
+  }
+}
+
+@layer components {
+  .outfit {
+    font-family: 'Outfit', sans-serif;
+  }
+}

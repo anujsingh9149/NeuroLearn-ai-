@@ -1,0 +1,7 @@
+{
+  "name": "NeuroLearn - AI Adaptive Learning for Neurodiversity",
+  "description": "An inclusive, distraction-free, AI-powered learning platform designed for neurodiverse students (Autism, ADHD, Dyslexia) with adaptive difficulty and multi-modal content.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

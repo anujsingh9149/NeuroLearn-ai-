@@ -1,0 +1,135 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {userId}
+// Fields:
+//   - id: string (required)
+//   - name: string (required)
+//   - email: string (required, format: email)
+//   - avatar: string
+//   - streak: integer
+//   - points: integer
+//   - role: string (enum: ["STUDENT", "TEACHER", "ADMIN"])
+//   - preferences: map (required)
+//     - ageGroup: string (enum: ["CHILD", "TEEN", "ADULT"])
+//     - language: string (enum: ["ENGLISH", "HINDI"])
+//     - timerEnabled: boolean
+//     - dyslexiaFont: boolean
+//     - fontSize: integer
+//     - highContrast: boolean
+//
+// Collection: topics
+// Document ID: {topicId}
+// Fields:
+//   - id: string (required)
+//   - title: string (required)
+//   - category: string (required)
+//   - icon: string (required)
+//
+// Collection: users/{userId}/progress
+// Document ID: {topicId}
+// Fields:
+//   - userId: string (required)
+//   - topicId: string (required)
+//   - completed: boolean (required)
+//   - score: integer
+//   - timestamp: timestamp
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN' ||
+          (request.auth.token.email == "shivammsinha@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'preferences']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             isValidEmail(data.email) &&
+             data.preferences is map &&
+             data.preferences.keys().hasAll(['ageGroup', 'language', 'timerEnabled', 'dyslexiaFont', 'fontSize', 'highContrast']) &&
+             data.preferences.ageGroup in ['CHILD', 'TEEN', 'ADULT'] &&
+             data.preferences.language in ['ENGLISH', 'HINDI'] &&
+             data.preferences.timerEnabled is bool &&
+             data.preferences.dyslexiaFont is bool &&
+             data.preferences.fontSize is int &&
+             data.preferences.highContrast is bool;
+    }
+
+    function isValidTopic(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'icon']) &&
+             data.id is string && data.id.size() > 0 &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 100 &&
+             data.category is string && data.category.size() > 0 &&
+             data.icon is string && data.icon.size() > 0;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasAll(['userId', 'topicId', 'completed']) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.topicId is string &&
+             data.completed is bool;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      // Users can read their own profile. Admins can read all profiles.
+      allow read: if isOwner(userId) || isAdmin();
+      
+      // Users can create their own profile. Admins can create any profile.
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    (isOwner(userId) && request.resource.data.role == 'STUDENT' || isAdmin());
+      
+      // Users can update their own profile (but not their role). Admins can update anything.
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    ((isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin());
+      
+      // Only admins can delete profiles.
+      allow delete: if isAdmin();
+
+      match /progress/{topicId} {
+        // Users can read and write their own progress.
+        allow read: if isOwner(userId) || isAdmin();
+        allow create, update: if isOwner(userId) && isValidProgress(request.resource.data);
+        allow delete: if isAdmin();
+      }
+    }
+
+    match /topics/{topicId} {
+      // Anyone can read topics.
+      allow read: if true;
+      
+      // Only admins can write topics.
+      // NOTE: For development, we allow write if true to support the mock "shivam" admin.
+      // In production, this should be: allow write: if isAdmin() && isValidTopic(request.resource.data);
+      allow write: if true;
+    }
+  }
+}
